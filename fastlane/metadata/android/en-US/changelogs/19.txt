@@ -1,0 +1,5 @@
+- Verify Companion MTU limits and device ack when sending #Public messages over LoRa
+- Support Android Back button navigation to dismiss open map dialogs smoothly
+- Wait for Storage Access Framework (SAF) CSV export completion reliably
+- Match BLE TRACE ping replies by tag byte during GPS wardriving
+- Background FieldForegroundService with BG GPS and BLE auto-reconnect

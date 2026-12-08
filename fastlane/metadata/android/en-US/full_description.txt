@@ -1,0 +1,14 @@
+Crypto Mesh Map is the Android companion client for the live MeshCore (LoRa 868 MHz) network map at https://cryptomeshmap.com.
+
+Built with native Android Bluetooth Low Energy (BLE) and foreground GPS services, it goes far beyond a browser view by directly connecting your phone to MeshCore LoRa radios:
+
+Native Android Features:
+- MeshCore BLE Companion Client: Connect directly to compatible LoRa boards (Heltec, T114, SX1262, etc.) over Bluetooth LE.
+- Pocket BLE Observer: Receive LoRa packets in the field with a live battery HUD, RX counter, 200-packet offline buffer, 1-tap ADVERT, and #Public LoRa transmission with MTU and Companion ack checks.
+- Background GPS Wardriving (FieldForegroundService): Screen-off field coverage testing with up to 5 BLE auto-reconnect attempts, tag-matched BLE TRACE pings (10/20/30/60 s), and CSV export via Android SAF.
+- One-Click BLE Claim (CMM-...): Verify physical node ownership with automatic Companion name restore.
+- Sensor & Device Telemetry: Read device metrics and external BMP280/BME280 environmental sensors over Cayenne LPP.
+
+Live Map & RF Tools:
+- Real-time MeshCore node map, RF links, packet analyzer, and #Public radio chat decoder (UA / EN).
+- Terrain Line-of-Sight (LoS) & 60% first Fresnel zone calculator using Copernicus DEM GLO-90 across 50-6000 MHz.
