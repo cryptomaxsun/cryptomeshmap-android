@@ -14,12 +14,13 @@ Official open-source Android client and APK releases for **[Crypto Mesh Map](htt
 - Background GPS wardriving (`FieldForegroundService`) with BLE auto-reconnect, tag-matched TRACE pings (`10/20/30/60 s`), and SAF CSV export
 - One-Click BLE Claim (`CMM-...`) with automatic Companion name restore
 - Device & external sensor telemetry (`BMP280` / `BME280` via Cayenne LPP)
-- Line-of-Sight (LoS) & 60% first Fresnel zone calculator (Copernicus DEM GLO-90)
+- Line-of-Sight (LoS) & 60% first Fresnel zone calculator (Copernicus DEM GLO-90) with native SAF PNG export
+- Unified mobile bottom-bar Tools menu (LoS, Battery Autonomy, Solar Repeater, Node Builder)
 - Universal signed APK for Android 6.0+ (API 23–34+)
 
 ## Native Android Architecture
 The Android client lives in [`android-app/`](android-app/) and consists of four standalone Java modules (zero proprietary analytics/ad SDKs):
-- `MainActivity.java` — WebView host, JS bridge, BLE & permission flow, SAF CSV export, and Back-button handling
+- `MainActivity.java` — WebView host, JS bridge, BLE & permission flow, SAF CSV/PNG export, and Back-button handling
 - `BluetoothTelemetry.java` — Native Android BLE GATT client for MeshCore Companion telemetry, Pocket Observer, TRACE pings, and `CMM-...` claims
 - `CompanionTelemetryProtocol.java` — Binary MeshCore Companion protocol parser & encoder
 - `FieldForegroundService.java` — Foreground service keeping GPS and BLE sessions alive during screen-off wardriving

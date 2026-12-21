@@ -19,6 +19,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.text.Html;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -46,6 +47,7 @@ public class MainActivity extends Activity {
     private static final int GEO_PERMISSION_REQUEST = 103;
     private static final int EXPORT_CSV_REQUEST = 104;
     private static final int FIELD_GPS_PERMISSION_REQUEST = 105;
+    private static final int EXPORT_PNG_REQUEST = 106;
 
     private FrameLayout rootLayout;
     private WebView webView;
@@ -57,6 +59,8 @@ public class MainActivity extends Activity {
     private GeolocationPermissions.Callback pendingGeoCallback;
     private byte[] pendingCsvBytes;
     private String pendingCsvRequestId;
+    private byte[] pendingPngBytes;
+    private String pendingPngRequestId;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private int backRequestSeq = 0;
     private String pendingBackId = null;
@@ -393,6 +397,48 @@ public class MainActivity extends Activity {
                         }
                         return;
                     }
+                    if ("export_png".equals(action)) {
+                        if (!id.matches("[0-9]{1,12}")) return;
+                        String base64 = request.optString("base64", "");
+                        if (base64.isEmpty() || base64.length() > 6_000_000) {
+                            sendActionResult(port, id, false, "invalid_image");
+                            return;
+                        }
+                        String filename = request.optString("filename", "cryptomeshmap-los.png").replaceAll("[^A-Za-z0-9._-]", "_");
+                        if (filename.isEmpty()) filename = "cryptomeshmap-los.png";
+                        if (!filename.toLowerCase(java.util.Locale.US).endsWith(".png")) {
+                            filename = filename + ".png";
+                        }
+                        if (pendingPngBytes != null) {
+                            sendActionResult(port, id, false, "busy");
+                            return;
+                        }
+                        byte[] decoded;
+                        try {
+                            decoded = Base64.decode(base64, Base64.DEFAULT);
+                        } catch (IllegalArgumentException err) {
+                            sendActionResult(port, id, false, "invalid_image");
+                            return;
+                        }
+                        if (decoded == null || decoded.length == 0) {
+                            sendActionResult(port, id, false, "invalid_image");
+                            return;
+                        }
+                        pendingPngBytes = decoded;
+                        pendingPngRequestId = id;
+                        try {
+                            Intent saveIntent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                            saveIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                            saveIntent.setType("image/png");
+                            saveIntent.putExtra(Intent.EXTRA_TITLE, filename);
+                            startActivityForResult(saveIntent, EXPORT_PNG_REQUEST);
+                        } catch (Exception err) {
+                            pendingPngBytes = null;
+                            pendingPngRequestId = null;
+                            sendActionResult(port, id, false, "unsupported");
+                        }
+                        return;
+                    }
                     if ("field_gps_start".equals(action)) {
                         fieldUkrainian = "uk".equals(request.optString("language"));
                         if (hasLocationPermission()) {
@@ -587,6 +633,7 @@ public class MainActivity extends Activity {
             info.put("versionCode", installedVersionCode());
             info.put("foregroundServiceSupported", true);
             info.put("nativeGpsSupported", true);
+            info.put("pngExportSupported", true);
             blePort.postMessage(new WebMessage(info.toString()));
         } catch (JSONException | IllegalStateException ignored) { }
     }
@@ -819,6 +866,8 @@ public class MainActivity extends Activity {
         bleRequestId = null;
         pendingCsvBytes = null;
         pendingCsvRequestId = null;
+        pendingPngBytes = null;
+        pendingPngRequestId = null;
         pendingBackId = null;
         if (pendingBackFallback != null) {
             uiHandler.removeCallbacks(pendingBackFallback);
@@ -867,6 +916,28 @@ public class MainActivity extends Activity {
             String reqId = pendingCsvRequestId;
             pendingCsvBytes = null;
             pendingCsvRequestId = null;
+            if (blePort == null || reqId == null || bytes == null) return;
+            if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+                sendActionResult(blePort, reqId, false, "cancelled");
+                return;
+            }
+            try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                if (out == null) {
+                    sendActionResult(blePort, reqId, false, "write_failed");
+                    return;
+                }
+                out.write(bytes);
+                out.flush();
+                sendActionResult(blePort, reqId, true, null);
+            } catch (Exception err) {
+                sendActionResult(blePort, reqId, false, "write_failed");
+            }
+        }
+        if (requestCode == EXPORT_PNG_REQUEST) {
+            byte[] bytes = pendingPngBytes;
+            String reqId = pendingPngRequestId;
+            pendingPngBytes = null;
+            pendingPngRequestId = null;
             if (blePort == null || reqId == null || bytes == null) return;
             if (resultCode != RESULT_OK || data == null || data.getData() == null) {
                 sendActionResult(blePort, reqId, false, "cancelled");

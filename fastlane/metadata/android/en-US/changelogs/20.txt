@@ -1,0 +1,1 @@
+v2.4.4: Native PNG export for LoS terrain & Fresnel zone charts via Android Storage Access Framework (ACTION_CREATE_DOCUMENT), plus unified mobile bottom-bar Tools menu.
